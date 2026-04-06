@@ -1,12 +1,11 @@
 # PeopleBonder — Telegram Bonding Bot
 
-A production-ready Telegram bot that sends an AI-generated bonding task to your group every day.
+A production-ready Telegram bot that sends a bonding task generated from the list provided to your telegram group every day.
 
 ## Architecture
 
 - **ASP.NET Core** web app (handles the webhook HTTP endpoint)
 - **Telegram.Bot** library for all Telegram communication
-- **Anthropic Claude** for AI-generated daily tasks (falls back to a built-in list if no API key)
 - **Serilog** for structured logging with daily rolling files
 - **systemd** for process management on the VPS
 - **nginx** as a reverse proxy for TLS termination
@@ -46,7 +45,6 @@ dotnet user-secrets set "Bot:Token" "YOUR_BOT_TOKEN"
 dotnet user-secrets set "Bot:GroupChatId" "-100YOUR_GROUP_ID"
 dotnet user-secrets set "Bot:AdminUserId" "YOUR_USER_ID"
 dotnet user-secrets set "Bot:WebhookSecretToken" "any-random-string-32-chars"
-dotnet user-secrets set "Anthropic:ApiKey" "sk-ant-YOUR_KEY"  # optional
 ```
 
 ### 4. Set up a local webhook tunnel
@@ -80,10 +78,7 @@ Send `/status` to your Telegram group to verify the bot responds.
 
 ### 1. Provision a VPS
 
-Any Ubuntu 22.04 VPS works. Recommended:
-- [Hetzner](https://hetzner.com) CX22 — €4/month, Frankfurt or Helsinki
-- [DigitalOcean](https://digitalocean.com) Basic Droplet — $6/month
-- [Vultr](https://vultr.com) — $6/month
+Any Ubuntu 22.04 VPS works.
 
 ### 2. Point a domain at your VPS
 
@@ -158,15 +153,6 @@ curl https://api.telegram.org/botYOUR_TOKEN/getWebhookInfo
 
 ---
 
-## Running Tests
-
-```bash
-cd Tests
-dotnet test --logger "console;verbosity=normal"
-```
-
----
-
 ## Generating a webhook secret token
 
 The webhook secret token prevents strangers from sending fake updates to your bot.
@@ -196,7 +182,7 @@ All config can be set via environment variables using `__` as the section separa
 
 ---
 
-## How webhooks work (plain English)
+## How webhooks work
 
 When your bot is deployed, Telegram needs to know where to send messages. On startup,
 the bot calls `SetWebhook` and gives Telegram your HTTPS URL. From that point on,
